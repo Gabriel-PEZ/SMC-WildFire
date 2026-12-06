@@ -2,6 +2,7 @@
 
 import os
 import subprocess
+import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -22,7 +23,18 @@ from .data import (
 
 root = get_project_root()
 farsite_dir = root / "external" / "firebehavior" / "dist"
-farsite_exe = farsite_dir / "bin" / "runfarsite.exe"
+if sys.platform == "win32":
+    farsite_exe = farsite_dir / "bin" / "runfarsite.exe"
+    output_type = 2
+    farsite_timeout = None # pas de limite pour runfarsite.exe
+else:
+    # sur mac/linux on utilise le FARSITE open source (celui de l'article)
+    # son chemin est dans la variable d'environnement SMC_WILDFIRE_FARSITE
+    farsite_exe = Path(os.environ["SMC_WILDFIRE_FARSITE"])
+    output_type = 3 # périmètres uniquement
+    # le FARSITE open source boucle parfois sans fin (environ 1 simulation sur 6000)
+    # On l'arrête au bout de 5 min (un appel normal dure quelques secondes)
+    farsite_timeout = 300
 assert farsite_exe.is_file()
 
 # %%
@@ -59,7 +71,7 @@ def farsite_step(
         # cela indique au .exe quels fichiers utiliser et où stocker les résultats
         output_prefix = work_dir / "test"
         cmd_path = work_dir / "FarsiteCmd.txt"
-        command = f"{landscape_path} {parameters_path} {initial_perimeter_path} 0 {output_prefix} 2"
+        command = f"{landscape_path} {parameters_path} {initial_perimeter_path} 0 {output_prefix} {output_type}"
         cmd_path.write_text(command, encoding="ascii")
 
         # variables d'environnement qu'on transmet à FARSITE
@@ -80,6 +92,7 @@ def farsite_step(
             cwd=work_dir,
             env=env,
             check=True,
+            timeout=farsite_timeout,
         )
 
         farsite_perimeters = work_dir / "test_Perimeters.shp"
@@ -105,7 +118,10 @@ def farsite_step(
         # donc on vérifie si la sortie à H+12 de FARSITE est bien un seul polygone
         assert len(final_perimeter) == 1
 
-        coords = np.asarray(final_perimeter.iloc[0].exterior.coords)
+        perimeter = final_perimeter.iloc[0]
+        if perimeter.geom_type == "Polygon":
+            perimeter = perimeter.exterior
+        coords = np.asarray(perimeter.coords)
         return coords[:-1]
     
 # %%
