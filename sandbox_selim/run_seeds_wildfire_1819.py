@@ -56,9 +56,10 @@ def run(job):
             try:
                 run_one(nom, seed, file)
                 return
-            except subprocess.SubprocessError:
-                print(nom, "seed", seed, "failed (FARSITE stuck), replaced by seed", seed + 100)
-                failed.touch()
+            except (subprocess.SubprocessError, AssertionError) as erreur:
+                # FARSITE bloqué, ou sortie de FARSITE inutilisable (assert dans farsite.py)
+                print(nom, "seed", seed, "failed:", type(erreur).__name__, "- replaced by seed", seed + 100)
+                failed.write_text(f"{type(erreur).__name__}: {erreur}")
         seed += 100
     print(nom, "seed", job[1], "abandoned after 3 tries")
 

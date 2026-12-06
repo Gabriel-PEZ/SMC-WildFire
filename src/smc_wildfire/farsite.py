@@ -113,7 +113,7 @@ def farsite_step(
         # FARSITE_END_TIME: 06 18 1200 = fin 18 juin à 12h
         # donc la durée de la simulation devrait être 12 * 60 = 720
         expected_duration = 720.0
-        assert final_time == expected_duration
+        assert final_time == expected_duration, f"FARSITE stopped at {final_time:.0f} min instead of {expected_duration:.0f}"
         # les auteurs ont travaillé sur des feux avec un seul polygone uniquement 
         # donc on vérifie si la sortie à H+12 de FARSITE est bien un seul polygone
         assert len(final_perimeter) == 1
