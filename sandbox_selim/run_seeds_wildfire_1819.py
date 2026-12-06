@@ -1,5 +1,5 @@
 # Runs fire 1819, 10 seeds per filter in parallel.
-# Results in sandbox_selim/results_open_farsite
+# Results in sandbox_selim/results_wildfire_1819_open_farsite
 import pickle
 from multiprocessing import Pool
 
@@ -11,7 +11,7 @@ from smc_wildfire.ensf import run_ensf
 from smc_wildfire.farsite import run_farsite
 from smc_wildfire.smc_filters import run_bootstrap_pf, run_guided_pf_v2
 
-dossier = get_project_root() / "sandbox_selim" / "results_open_farsite"
+dossier = get_project_root() / "sandbox_selim" / "results_wildfire_1819_open_farsite"
 
 #parametres
 seeds = list(range(10))
