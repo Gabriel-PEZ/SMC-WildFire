@@ -26,11 +26,15 @@ farsite_dir = root / "external" / "firebehavior" / "dist"
 if sys.platform == "win32":
     farsite_exe = farsite_dir / "bin" / "runfarsite.exe"
     output_type = 2
+    farsite_timeout = None # pas de limite pour runfarsite.exe
 else:
     # sur mac/linux on utilise le FARSITE open source (celui de l'article)
     # son chemin est dans la variable d'environnement SMC_WILDFIRE_FARSITE
     farsite_exe = Path(os.environ["SMC_WILDFIRE_FARSITE"])
     output_type = 3 # périmètres uniquement
+    # le FARSITE open source boucle parfois sans fin (environ 1 simulation sur 6000)
+    # On l'arrête au bout de 5 min (un appel normal dure quelques secondes)
+    farsite_timeout = 300
 assert farsite_exe.is_file()
 
 # %%
@@ -88,6 +92,7 @@ def farsite_step(
             cwd=work_dir,
             env=env,
             check=True,
+            timeout=farsite_timeout,
         )
 
         farsite_perimeters = work_dir / "test_Perimeters.shp"

@@ -1,6 +1,7 @@
-# Runs fire 1819, 10 seeds per filter in parallel.
+# Runs fire 1819, 30 seeds per filter in parallel.
 # Results in sandbox_selim/results_wildfire_1819_open_farsite
 import pickle
+import subprocess
 from multiprocessing import Pool
 
 import numpy as np
@@ -14,7 +15,7 @@ from smc_wildfire.smc_filters import run_bootstrap_pf, run_guided_pf_v2
 dossier = get_project_root() / "sandbox_selim" / "results_wildfire_1819_open_farsite"
 
 #parametres
-seeds = list(range(10))
+seeds = list(range(30))
 idx_wildfire = 1819
 num_particles = 30
 C = 1
@@ -28,11 +29,7 @@ def area_polygon(x):
     return Polygon(x.reshape(-1, 2)).area / 10000 # area en ha
 
 
-def run(job):
-    nom, seed = job
-    file = dossier / f"{nom}_fire{idx_wildfire}_N={num_particles}_seed{seed}.pkl"
-    if file.exists():
-        return
+def run_one(nom, seed, file):
     rng = np.random.default_rng(seed)
     if nom == "EnSF":
         res = run_ensf(idx_wildfire, num_particles, 200, 0.96, 0.03, C, std_obs, std_state, std_init, rng)
@@ -47,6 +44,25 @@ def run(job):
     print(nom, "seed", seed, "done")
 
 
+def run(job):
+    nom, seed = job
+    # Si FARSITE est bloqué, on marque la seed avec .failed et on la remplace par seed+100 (3 essaies max)
+    for essai in range(3):
+        file = dossier / f"{nom}_fire{idx_wildfire}_N={num_particles}_seed{seed}.pkl"
+        failed = file.with_suffix(".failed")
+        if file.exists():
+            return
+        if not failed.exists():
+            try:
+                run_one(nom, seed, file)
+                return
+            except subprocess.SubprocessError:
+                print(nom, "seed", seed, "failed (FARSITE stuck), replaced by seed", seed + 100)
+                failed.touch()
+        seed += 100
+    print(nom, "seed", job[1], "abandoned after 3 tries")
+
+
 if __name__ == "__main__":
     dossier.mkdir(exist_ok=True)
 
@@ -57,4 +73,4 @@ if __name__ == "__main__":
 
     jobs = [(nom, seed) for nom in ["Bootstrap", "Guided_v2", "EnSF"] for seed in seeds]
     with Pool() as pool:
-        pool.map(run, jobs)
+        pool.map(run, jobs, chunksize=1)
