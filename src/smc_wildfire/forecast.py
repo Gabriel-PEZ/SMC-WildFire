@@ -1,5 +1,7 @@
 # %%
 
+import subprocess
+
 import numpy as np
 
 from .data import get_parameters_path, load_observation
@@ -21,13 +23,27 @@ def forecast_particles(X_prev, k, idx_wildfire, landscape, crs, rng, std_state):
 
     for i in range(len(X_prev)):
 
-        coords_particle = farsite_step(
-            landscape_path=landscape, 
-            parameters_path=parameters, 
-            initial_perimeter=X_prev[i].reshape(-1,2),
-            crs=crs
-        )
+        if i > 0 and np.array_equal(X_prev[i], X_prev[i-1]):
+            # même particule que la précédente (copie après resampling), donc même sortie de FARSITE
+            coords_particle = list_X[-1]
+        else:
+            try:
+                coords_particle = farsite_step(
+                    landscape_path=landscape,
+                    parameters_path=parameters,
+                    initial_perimeter=X_prev[i].reshape(-1,2),
+                    crs=crs
+                )
+            except (subprocess.SubprocessError, AssertionError):
+                # FARSITE bloqué ou sortie inutilisable pour cette particule
+                print("FARSITE failed, period", k, "particle", i)
+                coords_particle = None
         list_X.append(coords_particle)
+
+    # une particule sans sortie de FARSITE reprend celle d'une autre particule
+    reussies = [x for x in list_X if x is not None]
+    assert len(reussies) > 0, "FARSITE failed for all particles"
+    list_X = [x if x is not None else reussies[0] for x in list_X]
 
     Y = load_observation(idx_wildfire, k)
     num_vertices = get_max_vertices(Y, list_X)
