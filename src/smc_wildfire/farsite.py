@@ -33,8 +33,8 @@ else:
     farsite_exe = Path(os.environ["SMC_WILDFIRE_FARSITE"])
     output_type = 3 # périmètres uniquement
     # le FARSITE open source boucle parfois sans fin (environ 1 simulation sur 6000)
-    # On l'arrête au bout de 5 min (un appel normal dure quelques secondes)
-    farsite_timeout = 300
+    # On l'arrête au bout de 30 min (un appel normal dure jusqu'à 10 min sur le feu 3128)
+    farsite_timeout = 1800
 assert farsite_exe.is_file()
 
 # %%

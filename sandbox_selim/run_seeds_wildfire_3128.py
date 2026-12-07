@@ -1,4 +1,4 @@
-# Runs fire 3128, 5 seeds per filter in parallel.
+# Runs fire 3128, 1 seed per filter in parallel.
 # Results in sandbox_selim/results_wildfire_3128_open_farsite
 import pickle
 import subprocess
@@ -15,7 +15,7 @@ from smc_wildfire.smc_filters import run_bootstrap_pf, run_guided_pf_v2
 dossier = get_project_root() / "sandbox_selim" / "results_wildfire_3128_open_farsite"
 
 #parametres
-seeds = list(range(5))
+seeds = list(range(1))
 idx_wildfire = 3128
 num_particles = 30
 C = 1
@@ -69,9 +69,10 @@ if __name__ == "__main__":
 
     fichier_farsite = dossier / f"FARSITE_fire{idx_wildfire}.pkl"
     if not fichier_farsite.exists():
+        predictions = run_farsite(idx_wildfire)
         with open(fichier_farsite, "wb") as f:
-            pickle.dump(run_farsite(idx_wildfire), f)
+            pickle.dump(predictions, f)
 
-    jobs = [(nom, seed) for nom in ["Bootstrap", "Guided_v2", "EnSF"] for seed in seeds]
+    jobs = [(nom, seed) for nom in ["EnSF", "Guided_v2", "Bootstrap"] for seed in seeds]
     with Pool() as pool:
         pool.map(run, jobs, chunksize=1)
