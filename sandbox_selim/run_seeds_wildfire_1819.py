@@ -1,5 +1,5 @@
 # Runs fire 1819, 30 seeds per filter in parallel.
-# Results in sandbox_selim/results_wildfire_1819_open_farsite
+# Results in results/open_farsite/1819
 import pickle
 import subprocess
 from multiprocessing import Pool
@@ -12,7 +12,7 @@ from smc_wildfire.ensf import run_ensf
 from smc_wildfire.farsite import run_farsite
 from smc_wildfire.smc_filters import run_bootstrap_pf, run_guided_pf
 
-dossier = get_project_root() / "sandbox_selim" / "results_wildfire_1819_open_farsite"
+dossier = get_project_root() / "results" / "open_farsite" / "1819"
 
 #parametres
 seeds = list(range(30))
@@ -65,7 +65,7 @@ def run(job):
 
 
 if __name__ == "__main__":
-    dossier.mkdir(exist_ok=True)
+    dossier.mkdir(parents=True, exist_ok=True)
 
     fichier_farsite = dossier / f"FARSITE_fire{idx_wildfire}.pkl"
     if not fichier_farsite.exists():

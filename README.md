@@ -22,9 +22,10 @@ It is based on the paper [Fire-EnSF: Wildfire Spread Data Assimilation using Ens
 |---|---|
 | `src/smc_wildfire/` | EnSF (`ensf.py`, `diffusion.py`), the two particle filters (`smc_filters.py`), the calls to FARSITE (`farsite.py`, `forecast.py`) and the handling of the perimeters (`geometry.py`, `data.py`). |
 | `data/` | The four wildfires of the paper (1819, 2286, 3128, 3173), copied from [its repository](https://github.com/Song-Platelet/Fire-EnSF). The files are described in `data/explications_data.txt`. |
-| `notebooks/` | Wildfire 1819 with one seed (`01`) and with 10 seeds (`02`), then the linear Gaussian model (`03`). The runs they use are saved in `results/`. |
+| `notebooks/` | Wildfire 1819 with one seed (`01`) and with 10 seeds (`02`), then the linear Gaussian model (`03`). The runs they use are saved in `results/windows_farsite/1819/`. |
 | `external/firebehavior/` | FARSITE for Windows. |
-| `sandbox_jules/`, `sandbox_selim/results_wildfire_*/`, `sandbox_gabriel/` | The four wildfires with the open-source FARSITE. The scripts `run_seeds_wildfire_*.py` run the filters, the `results_*` folders hold the saved runs, and the notebooks `01` and `02` read them. |
+| `sandbox_selim/` | The scripts `run_seeds_wildfire_*.py` run the filters for the four wildfires with the open-source FARSITE. Notebooks `01` and `02` read the saved runs in `results/open_farsite/`, and notebook `03` saves ablations in `results/ablations/open_farsite/1819/`. |
+| `sandbox_jules/`, `sandbox_gabriel/` | Experimental scripts and notebooks. |
 
 
 ## Running the code
