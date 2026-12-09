@@ -13,7 +13,7 @@ We implement and compare three filtering methods:
 The methods are evaluated on four real wildfires using the FARSITE fire spread simulator. Additional experiments on a synthetic linear Gaussian model use the Kalman filter as an exact reference to study the effect of state dimension and number of particles.
 
 <p align="center">
-  <img src="figures/wildfire_1819_overview.gif" alt="Wildfire spread prediction and data assimilation" width="70%">
+  <img src="assets/figures/wildfire_1819_overview.gif" alt="Wildfire spread prediction and data assimilation" width="70%">
 </p>
 
 <p align="center"><em>Wildfire 1819 over 13 assimilation periods of 12 hours, with 30 particles per filter (seed 0). Aerial imagery: USGS The National Map.</em></p>
@@ -36,7 +36,7 @@ FARSITE without data assimilation is used as a baseline.
 
 We evaluate the three filters on four wildfires (1819, 2286, 3128 and 3173) using 30 particles and open-source FARSITE.
 
-![Results at the last period for the four wildfires](figures/results_tables.png)
+![Results at the last period for the four wildfires](assets/figures/results_tables.png)
 
 *Last period of each wildfire. Area and IoU show the mean ± population standard deviation over the available runs. Gap is the root mean square distance between the estimated and observed perimeters.*
 
@@ -44,16 +44,16 @@ The high-dimensional nature of the state, ranging from 200 to 18,000 coordinates
 
 The bootstrap filter remains close to FARSITE without assimilation. The guided filter benefits from its proposal distribution, whose mean moves each predicted particle two thirds of the way toward the observation. EnSF, which does not rely on importance weights, provides an intermediate correction.
 
-![Final perimeters on the four wildfires](figures/results_perimeters.png)
+![Final perimeters on the four wildfires](assets/figures/results_perimeters.png)
 
 *Estimated and observed perimeters at the last period of each wildfire, using seed 0 for all three filters.*
 
-![Burned area and IoU at each period](figures/results_metrics.png)
+![Burned area and IoU at each period](assets/figures/results_metrics.png)
 
 *Burned area and IoU at each period. For wildfires 1819, 2286 and 3128, the thin lines represent individual runs and the thick lines their means. Wildfire 3128 has two runs per method, and wildfire 3173 has one.*
 
 <p align="center">
-  <img src="figures/results_variability.png" alt="Burned area at the last period, one dot per run" width="55%">
+  <img src="assets/figures/results_variability.png" alt="Burned area at the last period, one dot per run" width="55%">
 </p>
 
 *Burned area at the last period, one dot per run. The numbers are the sample standard deviation over the runs, in ha and relative to the mean.*
@@ -79,7 +79,7 @@ See the [linear Gaussian notebook](notebooks/04_kalman_dimension.ipynb) for the 
 | `notebooks/` | Scientific experiments, visualizations and analysis. |
 | `scripts/` | Scripts for running wildfire simulations and ablation studies. |
 | `results/` | Saved simulation results. |
-| `figures/` | Figures and animations. |
+| `assets/figures/` | Figures and animations. |
 
 ### Notebooks
 
