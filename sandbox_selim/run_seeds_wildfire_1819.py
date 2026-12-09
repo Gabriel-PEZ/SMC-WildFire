@@ -10,7 +10,7 @@ from shapely.geometry import Polygon
 from smc_wildfire.data import get_project_root
 from smc_wildfire.ensf import run_ensf
 from smc_wildfire.farsite import run_farsite
-from smc_wildfire.smc_filters import run_bootstrap_pf, run_guided_pf_v2
+from smc_wildfire.smc_filters import run_bootstrap_pf, run_guided_pf
 
 dossier = get_project_root() / "sandbox_selim" / "results_wildfire_1819_open_farsite"
 
@@ -22,7 +22,7 @@ C = 1
 std_obs = 0.5
 std_state = np.sqrt(0.5)
 std_init = 0.1
-filtres = {"Bootstrap": run_bootstrap_pf, "Guided_v2": run_guided_pf_v2}
+filtres = {"Bootstrap": run_bootstrap_pf, "Guided": run_guided_pf}
 
 
 def area_polygon(x):
@@ -72,6 +72,6 @@ if __name__ == "__main__":
         with open(fichier_farsite, "wb") as f:
             pickle.dump(run_farsite(idx_wildfire), f)
 
-    jobs = [(nom, seed) for nom in ["Bootstrap", "Guided_v2", "EnSF"] for seed in seeds]
+    jobs = [(nom, seed) for nom in ["Bootstrap", "Guided", "EnSF"] for seed in seeds]
     with Pool() as pool:
         pool.map(run, jobs, chunksize=1)
