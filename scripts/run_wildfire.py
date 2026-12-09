@@ -13,7 +13,7 @@ from smc_wildfire.results import farsite_result_path, filter_result_path, get_re
 from smc_wildfire.smc_filters import run_bootstrap_pf, run_guided_pf
 
 
-DEFAULT_SEEDS = {1819: 30, 2286: 30, 3128: 1, 3173: 1}
+DEFAULT_SEEDS = {1819: 30, 2286: 30, 3128: 2, 3173: 1}
 RETRY_OFFSET = 100
 
 # Paramètres des expériences originales
@@ -89,7 +89,7 @@ def positive_int(value):
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Run the wildfire experiments or reuse saved results.")
     parser.add_argument("--fire", type=int, choices=DEFAULT_SEEDS, required=True, help="wildfire ID")
-    parser.add_argument("--seeds", type=positive_int, help="number of seeds, up to 100 (30 for 1819/2286, 1 for 3128/3173 by default)")
+    parser.add_argument("--seeds", type=positive_int, help="number of seeds, up to 100 (30 for 1819/2286, 2 for 3128, 1 for 3173 by default)")
     parser.add_argument("--particles", type=positive_int, default=30, help="number of particles (default: 30)")
     parser.add_argument("--workers", type=positive_int, help="number of processes (default: multiprocessing.Pool)")
     args = parser.parse_args(argv)

@@ -38,7 +38,7 @@ We evaluate the three filters on four wildfires (1819, 2286, 3128 and 3173) usin
 
 ![Results at the last period for the four wildfires](figures/results_tables.png)
 
-*Last period of each wildfire, mean ± standard deviation over the available runs. Gap is the root mean square distance between the estimated and observed perimeters.*
+*Last period of each wildfire. Area and IoU show the mean ± population standard deviation over the available runs. Gap is the root mean square distance between the estimated and observed perimeters.*
 
 The high-dimensional nature of the state, ranging from 200 to 18,000 coordinates, leads to severe weight degeneracy in both particle filters.
 
@@ -46,17 +46,17 @@ The bootstrap filter remains close to FARSITE without assimilation. The guided f
 
 ![Final perimeters on the four wildfires](figures/results_perimeters.png)
 
-*Estimated and observed perimeters at the last period of each wildfire.*
+*Estimated and observed perimeters at the last period of each wildfire, using seed 0 for all three filters.*
 
 ![Burned area and IoU at each period](figures/results_metrics.png)
 
-*Burned area and IoU at each period. For wildfires 1819 and 2286, the thin lines represent individual runs and the thick lines their means. Wildfires 3128 and 3173 have one run per method.*
+*Burned area and IoU at each period. For wildfires 1819, 2286 and 3128, the thin lines represent individual runs and the thick lines their means. Wildfire 3128 has two runs per method, and wildfire 3173 has one.*
 
 <p align="center">
   <img src="figures/results_variability.png" alt="Burned area at the last period, one dot per run" width="55%">
 </p>
 
-*Burned area at the last period, one dot per run. The numbers are the standard deviation over the runs, in ha and relative to the mean.*
+*Burned area at the last period, one dot per run. The numbers are the sample standard deviation over the runs, in ha and relative to the mean.*
 
 Additional ablation studies investigate the effect of the number of particles and noise parameters on the filtering performance.
 
@@ -100,13 +100,11 @@ cd SMC-WildFire
 uv sync
 ```
 
-`pip install -e .` works too.
-
 The four notebooks can be executed directly without installing FARSITE. All wildfire and ablation results required by the notebooks are provided in the repository.
 
 ### Installing FARSITE
 
-Running new wildfire simulations requires [open-source FARSITE](https://github.com/mbedward/farsite) on Linux, macOS or WSL on Windows.
+The following build instructions for [open-source FARSITE](https://github.com/mbedward/farsite) apply to Linux and WSL on Windows. FARSITE is required to run new wildfire simulations.
 
 On Ubuntu, install the build tools:
 
@@ -160,7 +158,7 @@ uv run python scripts/run_wildfire.py --fire 3173 --seeds 1
 uv run python scripts/run_ablations.py
 ```
 
-The default number of particles is 30. The default number of seeds is 30 for wildfires 1819 and 2286, and 1 for wildfires 3128 and 3173.
+The default number of particles is 30. The default number of seeds is 30 for wildfires 1819 and 2286, 2 for wildfire 3128, and 1 for wildfire 3173.
 
 Use `--particles` to change the number of particles and `--workers` to control parallel execution.
 
