@@ -1,7 +1,6 @@
 import argparse
 import pickle
 import subprocess
-import sys
 from functools import partial
 from multiprocessing import Pool
 
@@ -100,9 +99,7 @@ def main(argv=None):
     if num_seeds > RETRY_OFFSET:
         parser.error(f"--seeds must be at most {RETRY_OFFSET} to keep base and replacement seeds distinct")
 
-    # Même sélection que dans smc_wildfire.farsite.
-    backend = "windows_farsite" if sys.platform == "win32" else "open_farsite"
-    dossier = get_results_dir(idx_wildfire, backend)
+    dossier = get_results_dir(idx_wildfire)
     dossier.mkdir(parents=True, exist_ok=True)
 
     fichier_farsite = farsite_result_path(dossier, idx_wildfire)

@@ -89,9 +89,7 @@ def lancer(dossier, jobs):
 
 
 def main():
-    # Même sélection que dans smc_wildfire.farsite.
-    backend = "windows_farsite" if sys.platform == "win32" else "open_farsite"
-    dossier = get_project_root() / "results" / "ablations" / backend / str(idx_wildfire)
+    dossier = get_project_root() / "results" / "ablations" / str(idx_wildfire)
 
     # job = (filter, N, std_obs, std_state, seed)
     jobs_gain = []

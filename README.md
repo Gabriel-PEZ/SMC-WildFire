@@ -22,10 +22,9 @@ It is based on the paper [Fire-EnSF: Wildfire Spread Data Assimilation using Ens
 |---|---|
 | `src/smc_wildfire/` | EnSF (`ensf.py`, `diffusion.py`), the two particle filters (`smc_filters.py`), the calls to FARSITE (`farsite.py`, `forecast.py`) and the handling of the perimeters (`geometry.py`, `data.py`). |
 | `data/` | The four wildfires of the paper (1819, 2286, 3128, 3173), copied from [its repository](https://github.com/Song-Platelet/Fire-EnSF). The files are described in `data/explications_data.txt`. |
-| `notebooks/` | Reference notebooks for [wildfire overviews](notebooks/01_wildfire_overview.ipynb), [seed comparisons](notebooks/02_wildfire_seeds.ipynb), [ablations](notebooks/03_wildfire_ablations.ipynb), and the [linear Gaussian model](notebooks/04_kalman_dimension.ipynb). The wildfire analyses read saved results for the selected backend. |
-| `external/firebehavior/` | FARSITE for Windows. |
-| `scripts/run_wildfire.py` | Runs the filters for the four wildfires with the FARSITE backend for the current platform. |
-| `scripts/run_ablations.py` | Runs the wildfire 1819 ablations and saves the results in `results/ablations/<backend>/1819/`. |
+| `notebooks/` | Reference notebooks for [wildfire overviews](notebooks/01_wildfire_overview.ipynb), [seed comparisons](notebooks/02_wildfire_seeds.ipynb), [ablations](notebooks/03_wildfire_ablations.ipynb), and the [linear Gaussian model](notebooks/04_kalman_dimension.ipynb). The wildfire analyses read saved open-source FARSITE results. |
+| `scripts/run_wildfire.py` | Runs the filters for the four wildfires with open-source FARSITE. |
+| `scripts/run_ablations.py` | Runs the wildfire 1819 ablations and saves the results in `results/ablations/1819/`. |
 | `sandbox_jules/`, `sandbox_gabriel/` | Experimental scripts and notebooks. |
 
 
@@ -39,31 +38,87 @@ uv sync
 
 `pip install -e .` works too.
 
-The filters call FARSITE once per particle and per period:
+The four reference notebooks run without FARSITE, including on native Windows. Running new wildfire simulations requires open-source FARSITE on Linux, macOS, or WSL on Windows.
 
-- on Windows, the program in `external/firebehavior/` is used and there is nothing to install;
-- on macOS or Linux, build the open-source FARSITE that the paper uses ([mbedward/farsite](https://github.com/mbedward/farsite), folder `src`) and give the path of its binary:
+### Build open-source FARSITE
+
+The build below was tested on WSL with GCC 15 using the [pinned FARSITE commit](https://github.com/mbedward/farsite/commit/4537d60ab013fa91d0b49d8efb385ffb1b3ddd13). On Ubuntu under WSL, install the build tools.
 
 ```bash
-export SMC_WILDFIRE_FARSITE=/path/to/TestFARSITE
+sudo apt update
+sudo apt install build-essential git
 ```
+
+Clone FARSITE in a separate directory and check out the tested commit.
+
+```bash
+git clone https://github.com/mbedward/farsite.git
+cd farsite
+git checkout --detach 4537d60ab013fa91d0b49d8efb385ffb1b3ddd13
+```
+
+With GCC 15, replace this condition in `src/Farsite5.cpp`.
+
+```cpp
+if (perimeter1[NumFire] && perimeter1[NumFire] > 0)
+```
+
+Use the explicit null-pointer check below.
+
+```cpp
+if (perimeter1[NumFire] != nullptr)
+```
+
+Build and point `SMC_WILDFIRE_FARSITE` to the resulting executable.
+
+```bash
+cd src
+make
+export SMC_WILDFIRE_FARSITE="$PWD/TestFARSITE"
+```
+
+Under WSL, run `uv` inside the Linux shell with a separate Linux environment. In the SMC-WildFire directory, set a distinct path before running `uv sync` and keep it set for `uv run`.
+
+```bash
+export UV_PROJECT_ENVIRONMENT=.venv-wsl
+uv sync
+```
+
+### Run new simulations
 
 Run an experiment with one of these commands.
 
 ```bash
 uv run python scripts/run_wildfire.py --fire 1819 --seeds 30
 uv run python scripts/run_wildfire.py --fire 3173 --seeds 1
+uv run python scripts/run_ablations.py
 ```
 
 The default seed counts are 30 for fires 1819 and 2286 and 1 for fires 3128 and 3173. Use `--particles` to change the default of 30 and `--workers` to set the pool size. The maximum is 100 base seeds because retries use offsets of 100 and 200.
 
 The historical filter settings are `C = 1`, `std_obs = 0.5`, `std_state = sqrt(0.5)`, and `std_init = 0.1`. EnSF uses 200 diffusion steps, `eps_a = 0.96`, and `eps_b = 0.03`.
 
-The script reads and writes `results/windows_farsite/<fire>/` on Windows and `results/open_farsite/<fire>/` on Linux/macOS. It reuses the saved result for the requested method and particle count if the base seed or either replacement seed has a pickle. Notebook-only seed 2003 is outside this CLI.
+The wildfire script reads and writes `results/<fire>/`. The ablation script uses `results/ablations/1819/`. The wildfire script reuses the saved result for the requested method and particle count if the base seed or either replacement seed has a pickle. Notebook-only seed 2003 is outside this CLI.
 
-Cache lookup assumes the saved files in each directory use the documented settings and backend. The exact FARSITE builds used for the historical runs are undocumented, and different builds can produce different perimeters. Run changed settings, input data, or FARSITE builds in a separate checkout with a fresh results directory.
+Cache lookup assumes the saved files use the documented settings. Different FARSITE builds can produce different perimeters. Run changed settings, input data, or FARSITE builds in a separate checkout with a fresh results directory.
 
 The runs are long. On a laptop with 8 cores, 30 seeds of the three filters take about 3.5 hours on wildfire 1819, and a single seed takes between 6.5 and 7 hours on wildfire 3128 or 3173. The saved runs are in the repository, so the wildfire and ablation notebooks can be re-executed without FARSITE.
+
+### WSL reproducibility check
+
+The team reproduced the full FARSITE-only trajectory of fire 1819 under WSL and compared all 13 periods with the historical macOS perimeters.
+
+| Measure | Value |
+|---|---:|
+| IoU at the first period | 0.999764 |
+| Minimum IoU over 13 periods | 0.937858 |
+| Maximum relative area difference over 13 periods | 1.3016% |
+| Final area on WSL | 4040.53 ha |
+| Final area on macOS | 4045.45 ha |
+| Final relative area difference | 0.1217% |
+| Final IoU | 0.941399 |
+
+This validates the simulator under WSL and approximate numerical reproducibility for the fire 1819 trajectory without assimilation. Exact cross-platform agreement for the filtering experiments remains unverified. The pinned commit identifies the WSL test build. The historical macOS commit remains unconfirmed.
 
 ## Results
 

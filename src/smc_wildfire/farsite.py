@@ -2,7 +2,6 @@
 
 import os
 import subprocess
-import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -15,20 +14,15 @@ from .data import (
     get_max_timestep,
     get_observation_path,
     get_parameters_path,
-    get_project_root,
     load_observation,
 )
 
 # %%
 
-if sys.platform == "win32":
-    output_type = 2
-    farsite_timeout = None # pas de limite pour runfarsite.exe
-else:
-    output_type = 3 # périmètres uniquement
-    # le FARSITE open source boucle parfois sans fin (environ 1 simulation sur 6000)
-    # On l'arrête au bout de 30 min (un appel normal dure jusqu'à 10 min sur le feu 3128)
-    farsite_timeout = 1800
+output_type = 3 # périmètres uniquement
+# le FARSITE open source boucle parfois sans fin (environ 1 simulation sur 6000)
+# On l'arrête au bout de 30 min (un appel normal dure jusqu'à 10 min sur le feu 3128)
+farsite_timeout = 1800
 
 # %%
 
@@ -42,21 +36,17 @@ def farsite_step(
     initial_perimeter = np.ndarray d*2
     """
 
-    root = get_project_root()
-    if root is None:
-        raise FileNotFoundError("Cannot locate the FARSITE directory external/firebehavior/dist without the project root.")
-    farsite_dir = root / "external" / "firebehavior" / "dist"
-    if sys.platform == "win32":
-        farsite_exe = farsite_dir / "bin" / "runfarsite.exe"
-    else:
-        # sur mac/linux on utilise le FARSITE open source (celui de l'article)
-        # son chemin est dans la variable d'environnement SMC_WILDFIRE_FARSITE
-        farsite_path = os.environ.get("SMC_WILDFIRE_FARSITE")
-        if not farsite_path:
-            raise FileNotFoundError("Set SMC_WILDFIRE_FARSITE to the path of the FARSITE executable.")
-        farsite_exe = Path(farsite_path)
+    farsite_path = os.environ.get("SMC_WILDFIRE_FARSITE")
+    if not farsite_path:
+        raise FileNotFoundError(
+            "Set SMC_WILDFIRE_FARSITE to the path of the open-source TestFARSITE executable. "
+            "Run simulations on Linux, macOS or WSL."
+        )
+    farsite_exe = Path(farsite_path).expanduser().resolve()
     if not farsite_exe.is_file():
-        raise FileNotFoundError(f"FARSITE executable not found: {farsite_exe}")
+        raise FileNotFoundError(f"SMC_WILDFIRE_FARSITE executable not found: {farsite_exe}")
+    if not os.access(farsite_exe, os.X_OK):
+        raise PermissionError(f"SMC_WILDFIRE_FARSITE is not executable: {farsite_exe}")
 
     # on crée un dossier temporaire propre à chaque simulation 
     # pour éviter que si on run farsite avec 30 particules, chaque nouvelle particule 
@@ -76,33 +66,26 @@ def farsite_step(
         gdf_new.to_file(initial_perimeter_path, index=False)
 
         # farsite se lance avec le fichier FarsiteCmd.txt
-        # qui contient landscape_path parameters_path ignition_path 0 output_prefix 2
-        # cela indique au .exe quels fichiers utiliser et où stocker les résultats
+        # qui contient landscape_path parameters_path ignition_path 0 output_prefix 3
+        # cela indique à FARSITE quels fichiers utiliser et où stocker les résultats
         output_prefix = work_dir / "test"
         cmd_path = work_dir / "FarsiteCmd.txt"
         command = f"{landscape_path} {parameters_path} {initial_perimeter_path} 0 {output_prefix} {output_type}"
         cmd_path.write_text(command, encoding="ascii")
 
-        # variables d'environnement qu'on transmet à FARSITE
-        env = os.environ.copy()
-
-        # on ajoute les dossiers nécessaires à FARSITE
-        env["PATH"] = str(farsite_dir / "bin") + os.pathsep + env["PATH"]
-        # données géographiques 
-        env["GDAL_DATA"] = str(farsite_dir / "share" / "gdal")
-        # système de coordonnées
-        env["PROJ_LIB"] = str(farsite_dir / "share" / "proj")
-        # WindNinja = outil de simulation du vent sur des terrains complexes
-        env["WINDNINJA_DATA"] = str(farsite_dir / "share" / "windninja")
-
-        _ = subprocess.run(
-            # liste = [fonction, argument1, argument2, etc...]
-            [str(farsite_exe), str(cmd_path)],
-            cwd=work_dir,
-            env=env,
-            check=True,
-            timeout=farsite_timeout,
-        )
+        try:
+            _ = subprocess.run(
+                # liste = [fonction, argument1, argument2, etc...]
+                [str(farsite_exe), str(cmd_path)],
+                cwd=work_dir,
+                check=True,
+                timeout=farsite_timeout,
+            )
+        except OSError as error:
+            raise OSError(
+                f"Could not start the executable set by SMC_WILDFIRE_FARSITE ({farsite_exe}). "
+                f"Use a TestFARSITE build for Linux, macOS or WSL. {error}"
+            ) from error
 
         farsite_perimeters = work_dir / "test_Perimeters.shp"
         gdf = gpd.read_file(farsite_perimeters)

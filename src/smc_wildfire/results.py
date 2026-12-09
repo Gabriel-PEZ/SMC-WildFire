@@ -5,8 +5,8 @@ import numpy as np
 from .data import get_project_root
 
 
-def get_results_dir(idx_wildfire, backend):
-    return get_project_root() / "results" / backend / str(idx_wildfire)
+def get_results_dir(idx_wildfire):
+    return get_project_root() / "results" / str(idx_wildfire)
 
 
 def farsite_result_path(dossier, idx_wildfire):
