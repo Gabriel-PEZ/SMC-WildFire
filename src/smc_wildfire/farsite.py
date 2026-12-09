@@ -21,21 +21,14 @@ from .data import (
 
 # %%
 
-root = get_project_root()
-farsite_dir = root / "external" / "firebehavior" / "dist"
 if sys.platform == "win32":
-    farsite_exe = farsite_dir / "bin" / "runfarsite.exe"
     output_type = 2
     farsite_timeout = None # pas de limite pour runfarsite.exe
 else:
-    # sur mac/linux on utilise le FARSITE open source (celui de l'article)
-    # son chemin est dans la variable d'environnement SMC_WILDFIRE_FARSITE
-    farsite_exe = Path(os.environ["SMC_WILDFIRE_FARSITE"])
     output_type = 3 # périmètres uniquement
     # le FARSITE open source boucle parfois sans fin (environ 1 simulation sur 6000)
     # On l'arrête au bout de 30 min (un appel normal dure jusqu'à 10 min sur le feu 3128)
     farsite_timeout = 1800
-assert farsite_exe.is_file()
 
 # %%
 
@@ -48,6 +41,22 @@ def farsite_step(
     """
     initial_perimeter = np.ndarray d*2
     """
+
+    root = get_project_root()
+    if root is None:
+        raise FileNotFoundError("Cannot locate the FARSITE directory external/firebehavior/dist without the project root.")
+    farsite_dir = root / "external" / "firebehavior" / "dist"
+    if sys.platform == "win32":
+        farsite_exe = farsite_dir / "bin" / "runfarsite.exe"
+    else:
+        # sur mac/linux on utilise le FARSITE open source (celui de l'article)
+        # son chemin est dans la variable d'environnement SMC_WILDFIRE_FARSITE
+        farsite_path = os.environ.get("SMC_WILDFIRE_FARSITE")
+        if not farsite_path:
+            raise FileNotFoundError("Set SMC_WILDFIRE_FARSITE to the path of the FARSITE executable.")
+        farsite_exe = Path(farsite_path)
+    if not farsite_exe.is_file():
+        raise FileNotFoundError(f"FARSITE executable not found: {farsite_exe}")
 
     # on crée un dossier temporaire propre à chaque simulation 
     # pour éviter que si on run farsite avec 30 particules, chaque nouvelle particule 
