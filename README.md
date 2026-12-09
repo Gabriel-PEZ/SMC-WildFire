@@ -25,7 +25,6 @@ It is based on the paper [Fire-EnSF: Wildfire Spread Data Assimilation using Ens
 | `notebooks/` | Reference notebooks for [wildfire overviews](notebooks/01_wildfire_overview.ipynb), [seed comparisons](notebooks/02_wildfire_seeds.ipynb), [ablations](notebooks/03_wildfire_ablations.ipynb), and the [linear Gaussian model](notebooks/04_kalman_dimension.ipynb). The wildfire analyses read saved open-source FARSITE results. |
 | `scripts/run_wildfire.py` | Runs the filters for the four wildfires with open-source FARSITE. |
 | `scripts/run_ablations.py` | Runs the wildfire 1819 ablations and saves the results in `results/ablations/1819/`. |
-| `sandbox_jules/`, `sandbox_gabriel/` | Experimental scripts and notebooks. |
 
 
 ## Running the code
