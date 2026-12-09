@@ -1,7 +1,7 @@
 [project]
 name = "smc-wildfire"
 version = "0.1.0"
-description = "Add your description here"
+description = "Sequential Monte Carlo methods for wildfire spread prediction and data assimilation."
 readme = "README.md"
 authors = [
     { name = "Gabriel-PEZ", email = "gabrielpezennec@gmail.com" }
@@ -16,9 +16,6 @@ dependencies = [
     "scipy>=1.18.1",
     "tqdm>=4.70.1",
 ]
-
-[project.scripts]
-smc-wildfire = "smc_wildfire:main"
 
 [build-system]
 requires = ["uv_build>=0.12.15,<0.13.0"]
