@@ -6,11 +6,11 @@ from functools import partial
 from multiprocessing import Pool
 
 import numpy as np
-from shapely.geometry import Polygon
 
-from smc_wildfire.data import get_project_root
 from smc_wildfire.ensf import run_ensf
 from smc_wildfire.farsite import run_farsite
+from smc_wildfire.metrics import mean_particle_area
+from smc_wildfire.results import farsite_result_path, filter_result_path, get_results_dir
 from smc_wildfire.smc_filters import run_bootstrap_pf, run_guided_pf
 
 
@@ -26,10 +26,6 @@ num_steps = 200
 eps_a = 0.96
 eps_b = 0.03
 filtres = {"Bootstrap": run_bootstrap_pf, "Guided": run_guided_pf}
-
-
-def area_polygon(x):
-    return Polygon(x.reshape(-1, 2)).area / 10000 # area en ha
 
 
 def save_result(file, result, summary=None):
@@ -58,8 +54,7 @@ def run_one(idx_wildfire, num_particles, nom, seed, file):
     else:
         res = filtres[nom](idx_wildfire, num_particles, C, std_obs, std_state, std_init, rng)
         _, particules, log_poids, log_ess = res
-        areas = [area_polygon(x) for x in particules[-1]]
-        final_area = np.average(areas, weights=np.exp(log_poids[-1]))
+        final_area = mean_particle_area(particules[-1], weights=np.exp(log_poids[-1]))
         summary = {"ess": np.exp(log_ess[1:]), "final_area": final_area}
     save_result(file, res, summary)
     print(nom, "seed", seed, "done")
@@ -107,10 +102,10 @@ def main(argv=None):
 
     # Même sélection que dans smc_wildfire.farsite.
     backend = "windows_farsite" if sys.platform == "win32" else "open_farsite"
-    dossier = get_project_root() / "results" / backend / str(idx_wildfire)
+    dossier = get_results_dir(idx_wildfire, backend)
     dossier.mkdir(parents=True, exist_ok=True)
 
-    fichier_farsite = dossier / f"FARSITE_fire{idx_wildfire}.pkl"
+    fichier_farsite = farsite_result_path(dossier, idx_wildfire)
     if not fichier_farsite.is_file():
         save_result(fichier_farsite, run_farsite(idx_wildfire))
 
@@ -122,7 +117,7 @@ def main(argv=None):
     for nom in methodes:
         for seed in range(num_seeds):
             essais = [
-                (s, dossier / f"{nom}_fire{idx_wildfire}_N={num_particles}_seed{s}.pkl")
+                (s, filter_result_path(dossier, nom, idx_wildfire, num_particles, s))
                 for s in (seed, seed + RETRY_OFFSET, seed + 2 * RETRY_OFFSET)
             ]
             # Un remplacement peut avoir été sauvegardé sans marqueur .failed pour la seed précédente.
