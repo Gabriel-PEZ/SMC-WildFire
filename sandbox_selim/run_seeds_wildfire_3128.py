@@ -1,4 +1,4 @@
-# Runs fire 3128, 1 seed per filter in parallel.
+# Runs fire 3128, 2 seeds per filter in parallel.
 # Results in sandbox_selim/results_wildfire_3128_open_farsite
 import pickle
 import subprocess
@@ -15,7 +15,7 @@ from smc_wildfire.smc_filters import run_bootstrap_pf, run_guided_pf_v2
 dossier = get_project_root() / "sandbox_selim" / "results_wildfire_3128_open_farsite"
 
 #parametres
-seeds = list(range(1))
+seeds = list(range(2))
 idx_wildfire = 3128
 num_particles = 30
 C = 1
