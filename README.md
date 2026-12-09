@@ -22,10 +22,10 @@ It is based on the paper [Fire-EnSF: Wildfire Spread Data Assimilation using Ens
 |---|---|
 | `src/smc_wildfire/` | EnSF (`ensf.py`, `diffusion.py`), the two particle filters (`smc_filters.py`), the calls to FARSITE (`farsite.py`, `forecast.py`) and the handling of the perimeters (`geometry.py`, `data.py`). |
 | `data/` | The four wildfires of the paper (1819, 2286, 3128, 3173), copied from [its repository](https://github.com/Song-Platelet/Fire-EnSF). The files are described in `data/explications_data.txt`. |
-| `notebooks/` | Wildfire 1819 with one seed (`01`) and with 10 seeds (`02`), then the linear Gaussian model (`03`). The runs they use are saved in `results/windows_farsite/1819/`. |
+| `notebooks/` | Reference notebooks for [wildfire overviews](notebooks/01_wildfire_overview.ipynb), [seed comparisons](notebooks/02_wildfire_seeds.ipynb), [ablations](notebooks/03_wildfire_ablations.ipynb), and the [linear Gaussian model](notebooks/04_kalman_dimension.ipynb). The wildfire analyses read saved results for the selected backend. |
 | `external/firebehavior/` | FARSITE for Windows. |
 | `scripts/run_wildfire.py` | Runs the filters for the four wildfires with the FARSITE backend for the current platform. |
-| `sandbox_selim/` | Notebooks `01` and `02` read the saved runs in `results/open_farsite/`, and notebook `03` saves ablations in `results/ablations/open_farsite/1819/`. |
+| `scripts/run_ablations.py` | Runs the wildfire 1819 ablations and saves the results in `results/ablations/<backend>/1819/`. |
 | `sandbox_jules/`, `sandbox_gabriel/` | Experimental scripts and notebooks. |
 
 
@@ -63,7 +63,7 @@ The script reads and writes `results/windows_farsite/<fire>/` on Windows and `re
 
 Cache lookup assumes the saved files in each directory use the documented settings and backend. The exact FARSITE builds used for the historical runs are undocumented, and different builds can produce different perimeters. Run changed settings, input data, or FARSITE builds in a separate checkout with a fresh results directory.
 
-The runs are long. On a laptop with 8 cores, 30 seeds of the three filters take about 3.5 hours on wildfire 1819, and a single seed takes between 6.5 and 7 hours on wildfire 3128 or 3173. The saved runs are in the repository, so the notebooks `01` and `02` can be re-executed without FARSITE.
+The runs are long. On a laptop with 8 cores, 30 seeds of the three filters take about 3.5 hours on wildfire 1819, and a single seed takes between 6.5 and 7 hours on wildfire 3128 or 3173. The saved runs are in the repository, so the wildfire and ablation notebooks can be re-executed without FARSITE.
 
 ## Results
 
