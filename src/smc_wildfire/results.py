@@ -17,6 +17,11 @@ def filter_result_path(dossier, nom, idx_wildfire, num_particles, seed):
     return dossier / f"{nom}_fire{idx_wildfire}_N={num_particles}_seed{seed}.pkl"
 
 
+def ablation_result_path(dossier, job):
+    nom, N, s_obs, s_state, seed = job
+    return dossier / f"{nom}_N={N}_std_obs={s_obs}_std_state={s_state:.3f}_seed{seed}.pkl"
+
+
 def seeds_trouves(dossier, nom, idx_wildfire, num_particles):
     # Une seed où FARSITE s'est bloqué peut être remplacée par seed + 100.
     motif = filter_result_path(dossier, nom, idx_wildfire, num_particles, "*").name
