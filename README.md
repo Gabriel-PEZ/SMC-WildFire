@@ -2,53 +2,120 @@
 
 Project for the Hidden Markov Models and Sequential Monte Carlo course at ENSAE Paris (third year).
 
-Python implementation of Sequential Monte Carlo methods for wildfire propagation tracking and data assimilation, including particle filtering and diffusion-based ensemble filtering (EnSF).
+Python implementation of Sequential Monte Carlo methods for wildfire spread prediction and data assimilation, based on the paper [Fire-EnSF: Wildfire Spread Data Assimilation using Ensemble Score Filter](https://arxiv.org/abs/2510.15954).
 
-It is based on the paper [Fire-EnSF: Wildfire Spread Data Assimilation using Ensemble Score Filter](https://arxiv.org/abs/2510.15954). The hidden state is the perimeter of a wildfire: the simulator FARSITE moves it 12 hours forward, and a perimeter observed by satellite comes in every 12 hours. We implemented the filter of the paper (EnSF) and compared it with a bootstrap particle filter and a guided particle filter, on four real wildfires and on a linear Gaussian model where the exact filter is known.
+We implement and compare three filtering methods:
+
+- Bootstrap Particle Filter (BPF)
+- Guided Particle Filter (GPF)
+- Ensemble Score Filter (EnSF)
+
+The methods are evaluated on four real wildfires using the FARSITE fire spread simulator. Additional experiments on a synthetic linear Gaussian model use the Kalman filter as an exact reference to study the effect of state dimension and number of particles.
 
 <p align="center">
-  <img src="figures/observed_perimeters_1819.png" alt="The 14 observed perimeters of wildfire 1819" width="45%">
+  <img src="figures/wildfire_1819_overview.gif" alt="Wildfire spread prediction and data assimilation" width="70%">
 </p>
 
-<p align="center"><em>The 14 observed perimeters of wildfire 1819, one every 12 hours, lighter for the earlier ones.</em></p>
+<p align="center"><em>Wildfire 1819 over 13 assimilation periods of 12 hours, with 30 particles per filter (seed 0). Aerial imagery: USGS The National Map.</em></p>
 
-![Wildfire 1819 at four periods: observation, FARSITE alone and the three filters](figures/wildfire_1819_periods.png)
+## Methodology
 
-*Wildfire 1819 at four periods (one period is 12 hours): observation, FARSITE alone and the three filters. BPF is the bootstrap particle filter, GPF the guided one.*
+The hidden state is the perimeter of a wildfire. FARSITE propagates the perimeter 12 hours forward, and a perimeter observed by satellite is assimilated every 12 hours.
 
-## Contents
+We compare three approaches to data assimilation:
 
-| Folder | Content |
+- **Bootstrap Particle Filter (BPF):** samples particles from the transition model and weights them according to the observation likelihood.
+- **Guided Particle Filter (GPF):** uses a proposal distribution conditioned on the current observation.
+- **Ensemble Score Filter (EnSF):** updates the predicted ensemble through a score-based reverse diffusion process, without importance weights.
+
+FARSITE without data assimilation is used as a baseline.
+
+## Results
+
+### Wildfire experiments
+
+We evaluate the three filters on four wildfires (1819, 2286, 3128 and 3173) using 30 particles and open-source FARSITE.
+
+![Results at the last period for the four wildfires](figures/results_tables.png)
+
+*Last period of each wildfire, mean ± standard deviation over the available runs. Gap is the root mean square distance between the estimated and observed perimeters.*
+
+The high-dimensional nature of the state, ranging from 200 to 18,000 coordinates, leads to severe weight degeneracy in both particle filters.
+
+The bootstrap filter remains close to FARSITE without assimilation. The guided filter benefits from its proposal distribution, whose mean moves each predicted particle two thirds of the way toward the observation. EnSF, which does not rely on importance weights, provides an intermediate correction.
+
+![Final perimeters on the four wildfires](figures/results_perimeters.png)
+
+*Estimated and observed perimeters at the last period of each wildfire.*
+
+![Burned area and IoU at each period](figures/results_metrics.png)
+
+*Burned area and IoU at each period. For wildfires 1819 and 2286, the thin lines represent individual runs and the thick lines their means. Wildfires 3128 and 3173 have one run per method.*
+
+<p align="center">
+  <img src="figures/results_variability.png" alt="Burned area at the last period, one dot per run" width="55%">
+</p>
+
+*Burned area at the last period, one dot per run. The numbers are the standard deviation over the runs, in ha and relative to the mean.*
+
+Additional ablation studies investigate the effect of the number of particles and noise parameters on the filtering performance.
+
+### Linear Gaussian experiments
+
+We also compare the three filters on a synthetic linear Gaussian state-space model, using the Kalman filter as an exact reference.
+
+These experiments investigate the curse of dimensionality, the bias and Monte Carlo variability of the estimators, and their convergence as the number of particles increases.
+
+In low dimension, Bootstrap and Guided PF eventually outperform EnSF as the number of particles increases. In high dimension, particle filters suffer from weight degeneracy for a fixed number of particles, while EnSF avoids weight degeneracy at the cost of a persistent bias in our experiments.
+
+See the [linear Gaussian notebook](notebooks/04_kalman_dimension.ipynb) for the detailed experiments.
+
+## Repository structure
+
+| Directory | Description |
 |---|---|
-| `src/smc_wildfire/` | EnSF (`ensf.py`, `diffusion.py`), the two particle filters (`smc_filters.py`), the calls to FARSITE (`farsite.py`, `forecast.py`) and the handling of the perimeters (`geometry.py`, `data.py`). |
-| `data/` | The four wildfires of the paper (1819, 2286, 3128, 3173), copied from [its repository](https://github.com/Song-Platelet/Fire-EnSF). The files are described in `data/explications_data.txt`. |
-| `notebooks/` | Reference notebooks for [wildfire overviews](notebooks/01_wildfire_overview.ipynb), [seed comparisons](notebooks/02_wildfire_seeds.ipynb), [ablations](notebooks/03_wildfire_ablations.ipynb), and the [linear Gaussian model](notebooks/04_kalman_dimension.ipynb). The wildfire analyses read saved open-source FARSITE results. |
-| `scripts/run_wildfire.py` | Runs the filters for the four wildfires with open-source FARSITE. |
-| `scripts/run_ablations.py` | Runs the wildfire 1819 ablations and saves the results in `results/ablations/1819/`. |
+| `src/smc_wildfire/` | Filtering algorithms, diffusion, FARSITE interface, perimeter geometry and evaluation metrics. |
+| `data/` | Wildfire data from the original [Fire-EnSF repository](https://github.com/Song-Platelet/Fire-EnSF). The files are described in `data/explications_data.txt`. |
+| `notebooks/` | Scientific experiments, visualizations and analysis. |
+| `scripts/` | Scripts for running wildfire simulations and ablation studies. |
+| `results/` | Saved simulation results. |
+| `figures/` | Figures and animations. |
 
+### Notebooks
 
-## Running the code
+| Notebook | Description |
+|---|---|
+| [01 - Wildfire overview](notebooks/01_wildfire_overview.ipynb) | Comparison of the estimated perimeters for a selected wildfire and seed. |
+| [02 - Wildfire seeds](notebooks/02_wildfire_seeds.ipynb) | Filtering performance and variability across seeds. |
+| [03 - Wildfire ablations](notebooks/03_wildfire_ablations.ipynb) | Sensitivity to experimental parameters. |
+| [04 - Kalman dimension](notebooks/04_kalman_dimension.ipynb) | Linear Gaussian experiments and curse of dimensionality. |
 
-The project uses Python 3.13 and [uv](https://docs.astral.sh/uv/):
+## Installation and usage
+
+The project uses Python 3.13 and [uv](https://docs.astral.sh/uv/).
 
 ```bash
+git clone https://github.com/Gabriel-PEZ/SMC-WildFire.git
+cd SMC-WildFire
 uv sync
 ```
 
 `pip install -e .` works too.
 
-The four reference notebooks run without FARSITE, including on native Windows. Running new wildfire simulations requires open-source FARSITE on Linux, macOS, or WSL on Windows.
+The four notebooks can be executed directly without installing FARSITE. All wildfire and ablation results required by the notebooks are provided in the repository.
 
-### Build open-source FARSITE
+### Installing FARSITE
 
-The build below was tested on WSL with GCC 15 using the [pinned FARSITE commit](https://github.com/mbedward/farsite/commit/4537d60ab013fa91d0b49d8efb385ffb1b3ddd13). On Ubuntu under WSL, install the build tools.
+Running new wildfire simulations requires [open-source FARSITE](https://github.com/mbedward/farsite) on Linux, macOS or WSL on Windows.
+
+On Ubuntu, install the build tools:
 
 ```bash
 sudo apt update
 sudo apt install build-essential git
 ```
 
-Clone FARSITE in a separate directory and check out the tested commit.
+Clone FARSITE in a separate directory and check out the following commit:
 
 ```bash
 git clone https://github.com/mbedward/farsite.git
@@ -56,19 +123,19 @@ cd farsite
 git checkout --detach 4537d60ab013fa91d0b49d8efb385ffb1b3ddd13
 ```
 
-With GCC 15, replace this condition in `src/Farsite5.cpp`.
+For compatibility with recent GCC versions, replace the following condition in `src/Farsite5.cpp`:
 
 ```cpp
 if (perimeter1[NumFire] && perimeter1[NumFire] > 0)
 ```
 
-Use the explicit null-pointer check below.
+with:
 
 ```cpp
 if (perimeter1[NumFire] != nullptr)
 ```
 
-Build and point `SMC_WILDFIRE_FARSITE` to the resulting executable.
+Compile FARSITE and configure the executable:
 
 ```bash
 cd src
@@ -76,16 +143,16 @@ make
 export SMC_WILDFIRE_FARSITE="$PWD/TestFARSITE"
 ```
 
-Under WSL, run `uv` inside the Linux shell with a separate Linux environment. In the SMC-WildFire directory, set a distinct path before running `uv sync` and keep it set for `uv run`.
+When working under WSL with a shared Windows checkout, use a separate Linux virtual environment. From the root of SMC-WildFire, set the following variable before running `uv sync` and keep it set when using `uv run`:
 
 ```bash
-export UV_PROJECT_ENVIRONMENT=.venv-wsl
+export UV_PROJECT_ENVIRONMENT="$HOME/.venvs/smc-wildfire"
 uv sync
 ```
 
-### Run new simulations
+### Running experiments
 
-Run an experiment with one of these commands.
+From the root of SMC-WildFire:
 
 ```bash
 uv run python scripts/run_wildfire.py --fire 1819 --seeds 30
@@ -93,50 +160,26 @@ uv run python scripts/run_wildfire.py --fire 3173 --seeds 1
 uv run python scripts/run_ablations.py
 ```
 
-The default seed counts are 30 for fires 1819 and 2286 and 1 for fires 3128 and 3173. Use `--particles` to change the default of 30 and `--workers` to set the pool size. The maximum is 100 base seeds because retries use offsets of 100 and 200.
+The default number of particles is 30. The default number of seeds is 30 for wildfires 1819 and 2286, and 1 for wildfires 3128 and 3173.
 
-The historical filter settings are `C = 1`, `std_obs = 0.5`, `std_state = sqrt(0.5)`, and `std_init = 0.1`. EnSF uses 200 diffusion steps, `eps_a = 0.96`, and `eps_b = 0.03`.
+Use `--particles` to change the number of particles and `--workers` to control parallel execution.
 
-The wildfire script reads and writes `results/<fire>/`. The ablation script uses `results/ablations/1819/`. The wildfire script reuses the saved result for the requested method and particle count if the base seed or either replacement seed has a pickle. Notebook-only seed 2003 is outside this CLI.
+The reference wildfire experiments use the following parameters:
 
-Cache lookup assumes the saved files use the documented settings. Different FARSITE builds can produce different perimeters. Run changed settings, input data, or FARSITE builds in a separate checkout with a fresh results directory.
-
-The runs are long. On a laptop with 8 cores, 30 seeds of the three filters take about 3.5 hours on wildfire 1819, and a single seed takes between 6.5 and 7 hours on wildfire 3128 or 3173. The saved runs are in the repository, so the wildfire and ablation notebooks can be re-executed without FARSITE.
-
-### WSL reproducibility check
-
-The team reproduced the full FARSITE-only trajectory of fire 1819 under WSL and compared all 13 periods with the historical macOS perimeters.
-
-| Measure | Value |
+| Parameter | Value |
 |---|---:|
-| IoU at the first period | 0.999764 |
-| Minimum IoU over 13 periods | 0.937858 |
-| Maximum relative area difference over 13 periods | 1.3016% |
-| Final area on WSL | 4040.53 ha |
-| Final area on macOS | 4045.45 ha |
-| Final relative area difference | 0.1217% |
-| Final IoU | 0.941399 |
+| Observation coefficient (`C`) | 1 |
+| Observation noise standard deviation (`std_obs`) | 0.5 |
+| State noise standard deviation (`std_state`) | sqrt(0.5) |
+| Initial noise standard deviation (`std_init`) | 0.1 |
+| EnSF diffusion steps (`num_steps`) | 200 |
+| EnSF epsilon alpha (`eps_a`) | 0.96 |
+| EnSF epsilon beta (`eps_b`) | 0.03 |
 
-This validates the simulator under WSL and approximate numerical reproducibility for the fire 1819 trajectory without assimilation. Exact cross-platform agreement for the filtering experiments remains unverified. The pinned commit identifies the WSL test build. The historical macOS commit remains unconfirmed.
+Wildfire results are stored in `results/<fire>/`, and ablation results in `results/ablations/1819/`.
 
-## Results
+Existing results are reused by the scripts, including successful runs obtained with replacement seeds. Failed wildfire simulations are retried using seed offsets of 100 and 200, with a maximum of 100 base seeds.
 
-IoU between the estimated and the observed burned area at the last observation, with the settings of the paper (30 particles) and the open-source FARSITE. Mean over the runs for 1819 and 2286, one run for 3128 and 3173.
+Cache lookup assumes the saved files use the documented settings. To run experiments with different model parameters, input data or FARSITE builds, use a separate checkout with a fresh results directory.
 
-![Results at the last period for the four wildfires](figures/results_tables.png)
-
-*Last period of each wildfire, mean ± standard deviation over the runs. Gap is the root mean square distance between the estimated and the observed perimeters.*
-
-The effective sample size of the two particle filters is 1 at every update: with 30 particles all the weight goes to one of them. The state has between 200 and 18,000 coordinates. The bootstrap filter stays with FARSITE alone. The guided filter is corrected by its proposal, which moves each particle two thirds of the way to the observation. EnSF has no weights and ends in between.
-
-![Final perimeters on the four wildfires](figures/results_perimeters.png)
-
-*Estimates at the last period on the four wildfires.*
-
-![Burned area and IoU at each period](figures/results_metrics.png)
-
-*Burned area and IoU at each period. For 1819 and 2286 the thin lines are the runs and the thick line is their mean; 3128 and 3173 have one run.*
-
-<img src="figures/results_variability.png" alt="Burned area at the last period, one dot per run" width="55%">
-
-*Burned area at the last period, one dot per run. The numbers are the standard deviation over the runs, in ha and relative to the mean.*
+The simulations are computationally expensive. On a laptop with 8 cores, 30 seeds of the three filters take approximately 3.5 hours for wildfire 1819. A single seed takes between 6.5 and 7 hours for wildfires 3128 and 3173.
