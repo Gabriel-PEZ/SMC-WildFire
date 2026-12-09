@@ -50,7 +50,7 @@ The runs are long. On a laptop with 8 cores, 30 seeds of the three filters take 
 
 ## Results
 
-IoU between the estimated and the observed burned area at the last observation, with the settings of the paper (30 particles) and the open-source FARSITE. Mean over the runs for 1819 and 2286, one run for 3128 and 3173.
+IoU between the estimated and the observed burned area at the last observation, with the settings of the paper (30 particles) and the open-source FARSITE. Mean over the runs for 1819, 2286 and 3128, one run for 3173.
 
 ![Results at the last period for the four wildfires](figures/results_tables.png)
 
@@ -64,7 +64,7 @@ The effective sample size of the two particle filters is 1 at every update: with
 
 ![Burned area and IoU at each period](figures/results_metrics.png)
 
-*Burned area and IoU at each period. For 1819 and 2286 the thin lines are the runs and the thick line is their mean; 3128 and 3173 have one run.*
+*Burned area and IoU at each period. For 1819, 2286 and 3128 the thin lines are the runs and the thick line is their mean; 3173 has one run.*
 
 <img src="figures/results_variability.png" alt="Burned area at the last period, one dot per run" width="55%">
 
