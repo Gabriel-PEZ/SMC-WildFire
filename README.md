@@ -24,7 +24,8 @@ It is based on the paper [Fire-EnSF: Wildfire Spread Data Assimilation using Ens
 | `data/` | The four wildfires of the paper (1819, 2286, 3128, 3173), copied from [its repository](https://github.com/Song-Platelet/Fire-EnSF). The files are described in `data/explications_data.txt`. |
 | `notebooks/` | Wildfire 1819 with one seed (`01`) and with 10 seeds (`02`), then the linear Gaussian model (`03`). The runs they use are saved in `results/windows_farsite/1819/`. |
 | `external/firebehavior/` | FARSITE for Windows. |
-| `sandbox_selim/` | The scripts `run_seeds_wildfire_*.py` run the filters for the four wildfires with the open-source FARSITE. Notebooks `01` and `02` read the saved runs in `results/open_farsite/`, and notebook `03` saves ablations in `results/ablations/open_farsite/1819/`. |
+| `scripts/run_wildfire.py` | Runs the filters for the four wildfires with the FARSITE backend for the current platform. |
+| `sandbox_selim/` | Notebooks `01` and `02` read the saved runs in `results/open_farsite/`, and notebook `03` saves ablations in `results/ablations/open_farsite/1819/`. |
 | `sandbox_jules/`, `sandbox_gabriel/` | Experimental scripts and notebooks. |
 
 
@@ -46,6 +47,21 @@ The filters call FARSITE once per particle and per period:
 ```bash
 export SMC_WILDFIRE_FARSITE=/path/to/TestFARSITE
 ```
+
+Run an experiment with one of these commands.
+
+```bash
+uv run python scripts/run_wildfire.py --fire 1819 --seeds 30
+uv run python scripts/run_wildfire.py --fire 3173 --seeds 1
+```
+
+The default seed counts are 30 for fires 1819 and 2286 and 1 for fires 3128 and 3173. Use `--particles` to change the default of 30 and `--workers` to set the pool size. The maximum is 100 base seeds because retries use offsets of 100 and 200.
+
+The historical filter settings are `C = 1`, `std_obs = 0.5`, `std_state = sqrt(0.5)`, and `std_init = 0.1`. EnSF uses 200 diffusion steps, `eps_a = 0.96`, and `eps_b = 0.03`.
+
+The script reads and writes `results/windows_farsite/<fire>/` on Windows and `results/open_farsite/<fire>/` on Linux/macOS. It reuses the saved result for the requested method and particle count if the base seed or either replacement seed has a pickle. Notebook-only seed 2003 is outside this CLI.
+
+Cache lookup assumes the saved files in each directory use the documented settings and backend. The exact FARSITE builds used for the historical runs are undocumented, and different builds can produce different perimeters. Run changed settings, input data, or FARSITE builds in a separate checkout with a fresh results directory.
 
 The runs are long. On a laptop with 8 cores, 30 seeds of the three filters take about 3.5 hours on wildfire 1819, and a single seed takes between 6.5 and 7 hours on wildfire 3128 or 3173. The saved runs are in the repository, so the notebooks `01` and `02` can be re-executed without FARSITE.
 
