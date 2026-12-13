@@ -111,7 +111,7 @@ def gpf_filer(Y, num_particles, d, rng_pf, phi, std_obs, std_state, C):
 
 # add EnSF for the linear model and align with the bpf_filer interface
 def ensf_filer(Y, num_particles, d, rng, phi, std_obs, std_state, C,
-               num_steps=100, eps_a=0.96, eps_b=0.03):
+               num_steps=200, eps_a=0.96, eps_b=0.03):
     T = Y.shape[0]
     particles = np.zeros((T, num_particles, d))
     # X_{1|0} then correction via diffusion
