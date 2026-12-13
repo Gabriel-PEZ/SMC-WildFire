@@ -2,9 +2,9 @@
 
 Project for the Hidden Markov Models and Sequential Monte Carlo course at ENSAE Paris (third year).
 
-Python implementation of Sequential Monte Carlo methods for wildfire spread prediction and data assimilation, based on the paper [Fire-EnSF: Wildfire Spread Data Assimilation using Ensemble Score Filter](https://arxiv.org/abs/2510.15954).
+Python implementation of Sequential Monte Carlo methods for wildfire spread prediction and data assimilation, based on the paper [Fire-EnSF : Wildfire Spread Data Assimilation using Ensemble Score Filter](https://arxiv.org/abs/2510.15954).
 
-We implement and compare three filtering methods:
+We implement and compare three filtering methods :
 
 - Bootstrap Particle Filter (BPF)
 - Guided Particle Filter (GPF)
@@ -16,17 +16,17 @@ The methods are evaluated on four real wildfires using the FARSITE fire spread s
   <img src="assets/figures/wildfire_1819_overview.gif" alt="Wildfire spread prediction and data assimilation" width="70%">
 </p>
 
-<p align="center"><em>Wildfire 1819 over 13 assimilation periods of 12 hours, with 30 particles per filter (seed 0). Aerial imagery: USGS The National Map.</em></p>
+<p align="center"><em>Wildfire 1819 over 13 assimilation periods of 12 hours, with 30 particles per filter (seed 0). Aerial imagery : USGS The National Map.</em></p>
 
 ## Methodology
 
 The hidden state is the perimeter of a wildfire. FARSITE propagates the perimeter 12 hours forward, and a perimeter observed by satellite is assimilated every 12 hours.
 
-We compare three approaches to data assimilation:
+We compare three approaches to data assimilation :
 
-- **Bootstrap Particle Filter (BPF):** samples particles from the transition model and weights them according to the observation likelihood.
-- **Guided Particle Filter (GPF):** uses a proposal distribution conditioned on the current observation.
-- **Ensemble Score Filter (EnSF):** updates the predicted ensemble through a score-based reverse diffusion process, without importance weights.
+- **Bootstrap Particle Filter (BPF) :** samples particles from the transition model and weights them according to the observation likelihood.
+- **Guided Particle Filter (GPF) :** uses a proposal distribution conditioned on the current observation.
+- **Ensemble Score Filter (EnSF) :** updates the predicted ensemble through a score-based reverse diffusion process, without importance weights.
 
 FARSITE without data assimilation is used as a baseline.
 
@@ -106,14 +106,14 @@ The four notebooks can be executed directly without installing FARSITE. All wild
 
 The following build instructions for [open-source FARSITE](https://github.com/mbedward/farsite) apply to Linux and WSL on Windows. FARSITE is required to run new wildfire simulations.
 
-On Ubuntu, install the build tools:
+On Ubuntu, install the build tools :
 
 ```bash
 sudo apt update
 sudo apt install build-essential git
 ```
 
-Clone FARSITE in a separate directory and check out the following commit:
+Clone FARSITE in a separate directory and check out the following commit :
 
 ```bash
 git clone https://github.com/mbedward/farsite.git
@@ -121,19 +121,19 @@ cd farsite
 git checkout --detach 4537d60ab013fa91d0b49d8efb385ffb1b3ddd13
 ```
 
-For compatibility with recent GCC versions, replace the following condition in `src/Farsite5.cpp`:
+For compatibility with recent GCC versions, replace the following condition in `src/Farsite5.cpp` :
 
 ```cpp
 if (perimeter1[NumFire] && perimeter1[NumFire] > 0)
 ```
 
-with:
+with :
 
 ```cpp
 if (perimeter1[NumFire] != nullptr)
 ```
 
-Compile FARSITE and configure the executable:
+Compile FARSITE and configure the executable :
 
 ```bash
 cd src
@@ -141,7 +141,7 @@ make
 export SMC_WILDFIRE_FARSITE="$PWD/TestFARSITE"
 ```
 
-When working under WSL with a shared Windows checkout, use a separate Linux virtual environment. From the root of SMC-WildFire, set the following variable before running `uv sync` and keep it set when using `uv run`:
+When working under WSL with a shared Windows checkout, use a separate Linux virtual environment. From the root of SMC-WildFire, set the following variable before running `uv sync` and keep it set when using `uv run` :
 
 ```bash
 export UV_PROJECT_ENVIRONMENT="$HOME/.venvs/smc-wildfire"
@@ -150,7 +150,7 @@ uv sync
 
 ### Running experiments
 
-From the root of SMC-WildFire:
+From the root of SMC-WildFire :
 
 ```bash
 uv run python scripts/run_wildfire.py --fire 1819 --seeds 30
@@ -162,7 +162,7 @@ The default number of particles is 30. The default number of seeds is 30 for wil
 
 Use `--particles` to change the number of particles and `--workers` to control parallel execution.
 
-The reference wildfire experiments use the following parameters:
+The reference wildfire experiments use the following parameters :
 
 | Parameter | Value |
 |---|---:|
